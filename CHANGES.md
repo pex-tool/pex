@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.107.2
+
+This release updates vendored Pip's vendored certifi's cacert.pem to that from certifi 2026.11.20.
+
+* Update vendored Pip's CA cert bundle. (#3338)
+
 ## 2.107.1
 
 This release fixes handling of source distributions that utilize `#subdirectory=...`. Previously,

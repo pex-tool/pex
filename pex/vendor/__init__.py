@@ -268,10 +268,12 @@ class VendorSpec(
 #     Automated update of Pip's vendored certifi's cacert.pem to that from certifi 2026.10.19.
 # 22.) https://github.com/pex-tool/pip/commit/2eba491dccc771479982ae390ce549454204c5fd
 #     Automated update of Pip's vendored certifi's cacert.pem to that from certifi 2026.10.23.
+# 23.) https://github.com/pex-tool/pip/commit/000c609711f6a2adf95c158fe54dacfd96fba928
+#     Automated update of Pip's vendored certifi's cacert.pem to that from certifi 2026.11.20.
 
 PIP_SPEC = VendorSpec.git(
     repo="https://github.com/pex-tool/pip",
-    commit="2eba491dccc771479982ae390ce549454204c5fd",
+    commit="000c609711f6a2adf95c158fe54dacfd96fba928",
     project_name="pip",
     rewrite=False,
 )
