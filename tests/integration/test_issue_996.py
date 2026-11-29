@@ -10,8 +10,8 @@ from pex.interpreter import PythonInterpreter
 from pex.targets import AbbreviatedPlatform
 from pex.typing import TYPE_CHECKING
 from testing import (
-    PY39,
     PY310,
+    PY311,
     IntegResults,
     ensure_python_interpreter,
     make_env,
@@ -26,18 +26,18 @@ if TYPE_CHECKING:
 
 def test_resolve_local_platform(tmpdir):
     # type: (Tempdir) -> None
-    python39 = ensure_python_interpreter(PY39)
     python310 = ensure_python_interpreter(PY310)
-    pex_python_path = os.pathsep.join((python39, python310))
+    python311 = ensure_python_interpreter(PY311)
+    pex_python_path = os.pathsep.join((python310, python311))
 
-    platform = PythonInterpreter.from_binary(python310).platform
+    platform = PythonInterpreter.from_binary(python311).platform
     target = AbbreviatedPlatform.create(platform)
 
     def create_platform_pex(args):
         # type: (List[str]) -> IntegResults
         return run_pex_command(
             args=["--platform", str(platform)] + args,
-            python=python39,
+            python=python310,
             env=make_env(PEX_PYTHON_PATH=pex_python_path),
         )
 
@@ -46,8 +46,8 @@ def test_resolve_local_platform(tmpdir):
     # N.B.: We use psutil since only an sdist is available for linux and osx and the
     # distribution has no dependencies.
     build_args = ["psutil==5.7.0", "-o", pex_file]
-    check_args = [python310, pex_file, "-c", "import psutil; print(psutil.cpu_count())"]
-    check_env = make_env(PEX_PYTHON_PATH=python310)
+    check_args = [python311, pex_file, "-c", "import psutil; print(psutil.cpu_count())"]
+    check_env = make_env(PEX_PYTHON_PATH=python311)
 
     # By default, no --platforms are resolved and so the yolo build process will produce a wheel
     # using Python 3.9, which is not compatible with Python 3.10. Since we can't be sure of this,
@@ -58,7 +58,7 @@ def test_resolve_local_platform(tmpdir):
             .* PEXWarning: The resolved distributions for 1 target may not be compatible:
             1: {target} may not be compatible with:
                 psutil==5\.7\.0 was requested but 1 incompatible dist was resolved:
-                    psutil-5\.7\.0-cp39-cp39-.+\.whl
+                    psutil-5\.7\.0-cp310-cp310-.+\.whl
             .*
             """
         )
