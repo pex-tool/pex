@@ -1,10 +1,17 @@
 # Release Notes
 
-## 2.107.2
+## 2.107.3
 
 This release updates vendored Pip's vendored certifi's cacert.pem to that from certifi 2026.11.20.
 
 * Update vendored Pip's CA cert bundle. (#3338)
+
+## 2.107.2
+
+This release fixes Pex requirements parsing for direct reference URL requirements containing both
+a fingerprint fragment and a trailing marker. Previously the trailing marker information was lost.
+
+* Fix requirements parsing. (#3336)
 
 ## 2.107.1
 
