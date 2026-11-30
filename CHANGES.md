@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.107.4
+
+This release fixes `pex3 lock sync` when using requirement files as the source of requirements.
+
+* Fix parsed requirement equality. (#3341)
+
 ## 2.107.3
 
 This release updates vendored Pip's vendored certifi's cacert.pem to that from certifi 2026.11.20.
