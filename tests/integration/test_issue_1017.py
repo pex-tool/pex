@@ -28,6 +28,8 @@ def test_resolve_python_requires_full_version():
         result = run_pex_command(
             python=python39,
             args=[
+                "--pip-version",
+                "latest-compatible",
                 "pandas==1.1.5",
                 "--constraints",
                 constraints_file,
