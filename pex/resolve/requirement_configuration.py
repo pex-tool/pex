@@ -5,6 +5,7 @@ from __future__ import absolute_import
 
 from pex.fetcher import URLFetcher
 from pex.network_configuration import NetworkConfiguration
+from pex.orderedset import OrderedSet
 from pex.requirements import (
     Constraint,
     LocalProjectRequirement,
@@ -16,7 +17,7 @@ from pex.requirements import (
 from pex.typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import Iterable, List, Optional, Tuple
+    from typing import Iterable, Optional, Tuple
 
     import attr  # vendor:skip
 
@@ -49,11 +50,11 @@ class RequirementConfiguration(object):
 
     def parse_requirements(self, network_configuration=None):
         # type: (Optional[NetworkConfiguration]) -> Tuple[ParsedRequirement, ...]
-        parsed_requirements = list(self.requirements)  # type: List[ParsedRequirement]
+        parsed_requirements = OrderedSet(self.requirements)  # type: OrderedSet[ParsedRequirement]
         if self.requirement_files:
             fetcher = URLFetcher(network_configuration=network_configuration)
             for requirement_file in self.requirement_files:
-                parsed_requirements.extend(
+                parsed_requirements.update(
                     requirement_or_constraint
                     for requirement_or_constraint in parse_requirement_file(
                         requirement_file, is_constraints=False, fetcher=fetcher
@@ -67,11 +68,11 @@ class RequirementConfiguration(object):
 
     def parse_constraints(self, network_configuration=None):
         # type: (Optional[NetworkConfiguration]) -> Tuple[Constraint, ...]
-        parsed_constraints = []  # type: List[Constraint]
+        parsed_constraints = OrderedSet()  # type: OrderedSet[Constraint]
         if self.constraint_files:
             fetcher = URLFetcher(network_configuration=network_configuration)
             for constraint_file in self.constraint_files:
-                parsed_constraints.extend(
+                parsed_constraints.update(
                     requirement_or_constraint
                     for requirement_or_constraint in parse_requirement_file(
                         constraint_file, is_constraints=True, fetcher=fetcher

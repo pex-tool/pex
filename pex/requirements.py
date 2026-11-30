@@ -160,7 +160,7 @@ class Source(object):
 
 @attr.s(frozen=True)
 class _ParsedItem(object):
-    line = attr.ib()  # type: LogicalLine
+    line = attr.ib(eq=False)  # type: LogicalLine
 
     def __str__(self):
         # type: () -> str
