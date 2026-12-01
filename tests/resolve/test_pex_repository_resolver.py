@@ -111,7 +111,7 @@ def foreign_platform(
 def pex_repository(
     tmpdir,  # type: Tempdir
     py27,  # type: PythonInterpreter
-    py310,  # type: PythonInterpreter
+    py39,  # type: PythonInterpreter
     foreign_platform,  # type: Platform
     request,  # type: pytest.FixtureRequest
 ):
@@ -137,7 +137,7 @@ def pex_repository(
 
     return create_pex_repository(
         tmpdir,
-        interpreters=[py27, py310],
+        interpreters=[py27, py39],
         platforms=[foreign_platform],
         requirements=[parse_requirement_string("requests[security,socks]==2.25.1")],
         constraint_files=[constraints_file],
@@ -148,7 +148,7 @@ def pex_repository(
 def test_resolve_from_pex(
     pex_repository,  # type: str
     py27,  # type: PythonInterpreter
-    py310,  # type: PythonInterpreter
+    py39,  # type: PythonInterpreter
     foreign_platform,  # type: Platform
 ):
     # type: (...) -> None
@@ -205,7 +205,7 @@ def test_resolve_from_pex(
         resolve_from_pex(
             pex=pex_repository,
             requirements=direct_requirements,
-            targets=Targets(interpreters=(py27, py310), platforms=(foreign_platform,)),
+            targets=Targets(interpreters=(py27, py39), platforms=(foreign_platform,)),
         ),
         expected_result_type=InstallableType.INSTALLED_WHEEL_CHROOT,
     )
@@ -214,7 +214,7 @@ def test_resolve_from_pex(
         resolve_from_pex(
             pex=pex_repository,
             requirements=direct_requirements,
-            targets=Targets(interpreters=(py27, py310), platforms=(foreign_platform,)),
+            targets=Targets(interpreters=(py27, py39), platforms=(foreign_platform,)),
             result_type=InstallableType.WHEEL_FILE,
         ),
         expected_result_type=InstallableType.WHEEL_FILE,
@@ -241,7 +241,7 @@ def test_resolve_from_pex_subset(
 
 def test_resolve_from_pex_not_found(
     pex_repository,  # type: str
-    py310,  # type: PythonInterpreter
+    py39,  # type: PythonInterpreter
 ):
     # type: (...) -> None
 
@@ -249,23 +249,23 @@ def test_resolve_from_pex_not_found(
         resolve_from_pex(
             pex=pex_repository,
             requirements=[parse_requirement_string("pex")],
-            targets=Targets(interpreters=(py310,)),
+            targets=Targets(interpreters=(py39,)),
         )
-    assert "A distribution for pex could not be resolved for {py310_exe}.".format(
-        py310_exe=py310.binary
+    assert "A distribution for pex could not be resolved for {py39_exe}.".format(
+        py39_exe=py39.binary
     ) in str(exec_info.value)
 
     with pytest.raises(Unsatisfiable) as exec_info:
         resolve_from_pex(
             pex=pex_repository,
             requirements=[parse_requirement_string("requests==1.0.0")],
-            targets=Targets(interpreters=(py310,)),
+            targets=Targets(interpreters=(py39,)),
         )
     message = str(exec_info.value)
     assert (
         "Failed to resolve requirements from PEX environment @ {}".format(pex_repository) in message
     )
-    assert "Needed {} compatible dependencies for:".format(py310.platform.tag) in message
+    assert "Needed {} compatible dependencies for:".format(py39.platform.tag) in message
     assert "1: requests==1.0.0" in message
     assert "But this pex only contains:" in message
     assert "requests-2.25.1-py2.py3-none-any.whl" in message
@@ -274,7 +274,7 @@ def test_resolve_from_pex_not_found(
 def test_resolve_from_pex_intransitive(
     pex_repository,  # type: str
     py27,  # type: PythonInterpreter
-    py310,  # type: PythonInterpreter
+    py39,  # type: PythonInterpreter
     foreign_platform,  # type: Platform
 ):
     # type: (...) -> None
@@ -283,7 +283,7 @@ def test_resolve_from_pex_intransitive(
         pex=pex_repository,
         requirements=[parse_requirement_string("requests")],
         transitive=False,
-        targets=Targets(interpreters=(py27, py310), platforms=(foreign_platform,)),
+        targets=Targets(interpreters=(py27, py39), platforms=(foreign_platform,)),
     ).distributions
     assert 3 == len(
         resolved_distributions
