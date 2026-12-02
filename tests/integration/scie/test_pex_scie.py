@@ -1339,7 +1339,7 @@ def test_free_threaded_scie_auto_detected(tmpdir):
             "--scie-pbs-free-threaded",
             # N.B.: Exercise selection of old free-threaded -full builds.
             "--scie-pbs-release",
-            "20260310",
+            "20261201",
             "-o",
             free_threaded_python,
         ]

@@ -379,10 +379,10 @@ pip/_vendor/webencodings/x_user_defined.py,sha256=yOqWSdmpytGfUgh_Z6JYgDNhoc-BAH
 pip-20.3.4.dist-info/LICENSE.txt,sha256=gdAS_gPyTUkBTvvgoNNlG9Mv1KFDTig6W1JdeMD2Efg,1090
 pip-20.3.4.dist-info/METADATA,sha256=NrQymkcD8Kl04ckwQXiv2W-ZCeORlee9lZ0RlurDR-o,4304
 pip-20.3.4.dist-info/WHEEL,sha256=ADKeyaGyKF5DwBNE0sRE5pvW-bSkFMJfBuhzZ3rceP4,110
-pip-20.3.4.dist-info/entry_points.txt,sha256=5ExSa1s54zSPNA_1epJn5SX06786S8k5YHwskMvVYzw,125
+pip-20.3.4.dist-info/entry_points.txt,sha256=PFVuG0QSulyZNM-kyos_e-ewU5dD2y8OoMWCQMZJGFg,126
 pip-20.3.4.dist-info/top_level.txt,sha256=zuuue4knoyJ-UwPPXg8fezS7VCrXJQrAP7zeNuwvFQg,4
 pip-20.3.4.dist-info/RECORD,,
 .prefix/bin/pip,sha256=G__oOMTP3RfTD6ZtyIJzTg11nrOD0O6Dc6X7O_kt3_0,461
 .prefix/bin/pip3,sha256=G__oOMTP3RfTD6ZtyIJzTg11nrOD0O6Dc6X7O_kt3_0,461
-.prefix/bin/pip3.9,sha256=G__oOMTP3RfTD6ZtyIJzTg11nrOD0O6Dc6X7O_kt3_0,461
+.prefix/bin/pip3.11,sha256=G__oOMTP3RfTD6ZtyIJzTg11nrOD0O6Dc6X7O_kt3_0,461
 pip-20.3.4.pex-info/original-whl-info.json,sha256=rplsYhiAVgNBmTNb1Zdc5vBD2ROlOv6AktZEbQNH5YE,25836

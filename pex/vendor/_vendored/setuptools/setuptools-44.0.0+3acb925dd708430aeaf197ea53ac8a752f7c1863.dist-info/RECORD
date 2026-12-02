@@ -98,10 +98,10 @@ setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/LICENSE,sha
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/METADATA,sha256=bCBVNmPt47gDwba_WAZOXBBpg-tCVPKptY8uN8GEljU,3745
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/WHEEL,sha256=ADKeyaGyKF5DwBNE0sRE5pvW-bSkFMJfBuhzZ3rceP4,110
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/dependency_links.txt,sha256=HlkCFkoK5TbZ5EMLbLKYhLcY_E31kBWD8TqW2EgmatQ,239
-setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/entry_points.txt,sha256=W9P2rmG1eAT0rV3ZZUgfE9wjmBgZ8ZAMAMxTB5ustPA,3206
+setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/entry_points.txt,sha256=2aI6RlZj5IctROexIDrG7S9bIfPQq_QyVQQUEkLIAR0,3207
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/top_level.txt,sha256=2HUXVVwA4Pff1xgTFr3GsTXXKaPaO6vlG6oNJ_4u4Tg,38
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/zip-safe,sha256=AbpHGcgLb-kRsJGnwFEktk7uzpZOCcBY74-YBdrKVGs,1
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/RECORD,,
 .prefix/bin/easy_install,sha256=4mDn0ktXXNhpTn4bmLk-6hWTwdNNGKcVL3-STaSD7wo,470
-.prefix/bin/easy_install-3.9,sha256=4mDn0ktXXNhpTn4bmLk-6hWTwdNNGKcVL3-STaSD7wo,470
+.prefix/bin/easy_install-3.11,sha256=4mDn0ktXXNhpTn4bmLk-6hWTwdNNGKcVL3-STaSD7wo,470
 setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.pex-info/original-whl-info.json,sha256=cjYUbQtgEMJQC9n_4TXC9xXCU2dW82EFb7w2JvZ2LtA,7000

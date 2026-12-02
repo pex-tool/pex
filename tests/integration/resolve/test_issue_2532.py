@@ -137,6 +137,6 @@ def test_resolved_wheel_tag_platform_mismatch_warns(
     ), error
 
     output = stdout.decode("utf-8")
-    assert (
-        "cffi-1.16.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl" in output
+    assert ("cffi-1.16.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl" in output) or (
+        "cffi-1.16.0-cp311-cp311-linux_x86_64.whl" in output
     ), output

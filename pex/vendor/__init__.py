@@ -330,12 +330,15 @@ def iter_vendor_specs(
     if not python_major_minor or python_major_minor == (3, 7):
         # The last version to support 3.7.
         yield VendorSpec.pinned("packaging", "24.0", import_path="packaging_24_0")
-    if not python_major_minor or python_major_minor >= (3, 8):
+    if not python_major_minor or python_major_minor == (3, 8):
         # The last version to support 3.8.
         yield VendorSpec.pinned("packaging", "26.2", import_path="packaging_26_2")
-    if not python_major_minor or python_major_minor >= (3, 9):
-        # Modern packaging for everyone else.
+    if not python_major_minor or python_major_minor == (3, 9):
+        # The last version to support 3.9.
         yield VendorSpec.pinned("packaging", "26.3", import_path="packaging_26_3")
+    if not python_major_minor or python_major_minor >= (3, 10):
+        # Modern packaging for everyone else.
+        yield VendorSpec.pinned("packaging", "26.4", import_path="packaging_26_4")
 
     # N.B.: All vendored items below are optional and may not be present in Pex distributions
     # targeting newer Pythons.
