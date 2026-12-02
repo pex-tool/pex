@@ -49,15 +49,10 @@ jobs:
           # We need branches and tags since package leans on `git describe`. Passing 0 gets us
           # complete history.
           fetch-depth: 0
-      - name: Setup Python 3.9
-        uses: actions/setup-python@v6.3.0
-        with:
-          # We need to keep Python 3.9 for consistent vendoring.
-          python-version: "3.9"
       - name: Setup Python 3.11
         uses: actions/setup-python@v6.3.0
         with:
-          # We use 3.11 for typecheck.
+          # We need to keep Python 3.11 for consistent vendoring.
           python-version: "3.11"
       - name: Install uv
         uses: astral-sh/setup-uv@v7.6.0

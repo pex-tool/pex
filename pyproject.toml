@@ -199,12 +199,12 @@ vendor = [
   # The vendorize script shells out to pip and needs its dependencies pinned to ensure consistent
   # wheel output vendorize over vendorize. We do not want these requirements pinned for any other
   # scenarios though; so we just pin for the vendorize command's 3.9 interpreter.
-  "pip==24.0; python_version == '3.9'",
-  "pip!=24.0; python_version >= '3.8' and python_version != '3.9'",
-  "setuptools==50.3.2; python_version == '3.9'",
-  "setuptools!=50.3.2; python_version >= '3.8' and python_version != '3.9'",
-  "wheel==0.35.1; python_version == '3.9'",
-  "wheel!=0.35.1; python_version >= '3.8' and python_version != '3.9'",
+  "pip==24.0; python_version == '3.11'",
+  "pip!=24.0; python_version >= '3.8' and python_version != '3.11'",
+  "setuptools==50.3.2; python_version == '3.11'",
+  "setuptools!=50.3.2; python_version >= '3.8' and python_version != '3.11'",
+  "wheel==0.35.1; python_version == '3.11'",
+  "wheel!=0.35.1; python_version >= '3.8' and python_version != '3.11'",
 ]
 
 [tool.uv]
@@ -438,7 +438,7 @@ args = ["scripts/typecheck.py"]
 
 [tool.dev-cmd.commands.vendorize]
 # N.B.: Update environment markers in the "vendor" dependency group when changing python.
-python = "python3.9"
+python = "python3.11"
 args = ["python", "-m", "pex.vendor"]
 accepts-extra-args = true
 dependency-group = "vendor"
@@ -446,7 +446,7 @@ hidden = true
 
 [tool.dev-cmd.commands.vendorize-check]
 # N.B.: Update environment markers in the "vendor" dependency group when changing python.
-python = "python3.9"
+python = "python3.11"
 args = ["python", "-m", "pex.vendor", "--no-update"]
 dependency-group = "vendor"
 hidden = true
