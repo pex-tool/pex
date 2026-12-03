@@ -1,34 +1,29 @@
 # Copyright 2021 Pex project contributors.
 # Licensed under the Apache License, Version 2.0 (see LICENSE).
 
+from __future__ import absolute_import
+
 import os
 
-import pytest
-
 from pex.common import temporary_dir
-from testing import IS_ARM_64, PY39, ensure_python_interpreter, run_pex_command
+from testing import PY310, ensure_python_interpreter, run_pex_command
 
 
-@pytest.mark.skipif(
-    IS_ARM_64,
-    reason=(
-        "Pandas 1.0.5 requires Cython<3 to build from source, but its build_requires does not "
-        "constrain an upper bound and Cython 3 was released in the intervening time."
-    ),
-)
 def test_resolve_python_requires_full_version():
     # type: () -> None
-    python39 = ensure_python_interpreter(PY39)
+
+    # N.B.: Pandas 1.3.4 has `python_requires = >=3.7.1`.
+    python310 = ensure_python_interpreter(PY310)
     with temporary_dir() as tmpdir:
         constraints_file = os.path.join(tmpdir, "constraints.txt")
         with open(constraints_file, "w") as fp:
-            # pandas 1.0.5 has an open-ended requirement on numpy, but is in practice
-            # incompatible with numpy>=1.24.0 because it drops np.bool support.
-            fp.write("numpy==1.23.5")
+            # pandas 1.3.4 wheels were compiled against numpy 1.x; so we need to keep that
+            # constraint.
+            fp.write("numpy<2")
         result = run_pex_command(
-            python=python39,
+            python=python310,
             args=[
-                "pandas==1.1.5",
+                "pandas==1.3.4",
                 "--constraints",
                 constraints_file,
                 "--",
@@ -38,4 +33,4 @@ def test_resolve_python_requires_full_version():
             quiet=True,
         )
     result.assert_success()
-    assert "1.1.5" == result.output.strip()
+    assert "1.3.4" == result.output.strip()
