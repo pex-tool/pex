@@ -25,7 +25,8 @@ def create_pex_with_pex_root_flag(
     args,  # type: List[str]
 ):
     run_pex_command(
-        args=["--pex-root", pex_root] + args, env=make_env(HOME=home_dir, PEX_ROOT=None)
+        args=["--pex-root", pex_root] + args,
+        env=make_env(HOME=home_dir, PEX_ROOT=None, XDG_CACHE_HOME=None),
     ).assert_success()
 
 
@@ -34,7 +35,9 @@ def create_pex_with_pex_root_env_var(
     home_dir,  # type: str
     args,  # type: List[str]
 ):
-    run_pex_command(args=args, env=make_env(HOME=home_dir, PEX_ROOT=pex_root)).assert_success()
+    run_pex_command(
+        args=args, env=make_env(HOME=home_dir, PEX_ROOT=pex_root, XDG_CACHE_HOME=None)
+    ).assert_success()
 
 
 @pytest.mark.parametrize(
@@ -53,9 +56,13 @@ def test_pex_root_leak(
     home_dir = tmpdir.join("home")
     pex_root = tmpdir.join("pex-root")
 
-    with environment_as(HOME=home_dir):
+    with environment_as(HOME=home_dir, XDG_CACHE_HOME=None):
         default_pex_root = root.path(cache=False)
-        assert home_dir == commonpath((home_dir, default_pex_root))
+        assert home_dir == commonpath(
+            (home_dir, default_pex_root)
+        ), "home_dir: {home_dir}\ndefault_pex_root: {default_pex_root}".format(
+            home_dir=home_dir, default_pex_root=default_pex_root
+        )
 
     deps_pex = tmpdir.join("deps.pex")
     create_pex(pex_root, home_dir, ["cowsay<6", "-o", deps_pex])
