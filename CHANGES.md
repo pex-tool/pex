@@ -1,5 +1,15 @@
 # Release Notes
 
+## 2.107.6
+
+This release fixes `pex --scie {eager,lazy}` auto-detection of when a free-threaded runtime is
+needed. Previously a PEX with only `abi3.abi3t` free-threaded capable wheels would trigger a
+free-threaded CPython runtime to be used with no way to turn the selection off. Now a collection
+of such wheels will not. To force a free-threaded CPython runtime to be used in these cases, the
+existing `--scie-pbs-free-threaded` flag can still be used.
+
+* Fix scie bindings and free-threaded auto-selection. (#3348)
+
 ## 2.107.5
 
 This release fixes a `PEX_ROOT` leak to the default `PEX_ROOT` when using `pex --requirements-pex`.
