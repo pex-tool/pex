@@ -397,8 +397,8 @@ COMPATIBLE_PYTHON_VERSIONS = (
     PythonVersion(Lifecycle.STABLE, 3, 11, 18),
     PythonVersion(Lifecycle.STABLE, 3, 12, 16),
     PythonVersion(Lifecycle.STABLE, 3, 13, 18),
-    PythonVersion(Lifecycle.STABLE, 3, 14, 10),
-    PythonVersion(Lifecycle.STABLE, 3, 15, 2),
+    PythonVersion(Lifecycle.STABLE, 3, 14, 11),
+    PythonVersion(Lifecycle.STABLE, 3, 15, 3),
     PythonVersion(Lifecycle.DEV, 3, 16, 0),
 )
 
