@@ -128,9 +128,8 @@ def _is_free_threaded_pex(pex_info):
             return True
     for distribution in pex_info.distributions:
         _, _, _, tags = parse_wheel_filename(os.path.basename(distribution))
-        for tag in tags:
-            if tag.abi.startswith(("cp", "abi3")) and "t" in tag.abi:
-                return True
+        if all(tag.abi.startswith(("cp", "abi3")) and "t" in tag.abi for tag in tags):
+            return True
     return False
 
 
