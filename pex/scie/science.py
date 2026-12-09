@@ -95,7 +95,7 @@ def _science_binary_url(suffix=""):
 
 
 PTEX_VERSION = "1.7.0"
-SCIE_JUMP_VERSION = "1.13.0"
+SCIE_JUMP_VERSION = "1.13.1"
 
 
 class Filenames(Enum["Filenames.Value"]):
@@ -128,9 +128,8 @@ def _is_free_threaded_pex(pex_info):
             return True
     for distribution in pex_info.distributions:
         _, _, _, tags = parse_wheel_filename(os.path.basename(distribution))
-        for tag in tags:
-            if tag.abi.startswith(("cp", "abi3")) and "t" in tag.abi:
-                return True
+        if all(tag.abi.startswith(("cp", "abi3")) and "t" in tag.abi for tag in tags):
+            return True
     return False
 
 

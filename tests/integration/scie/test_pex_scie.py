@@ -1372,6 +1372,83 @@ def test_free_threaded_scie_auto_detected(tmpdir):
         ).strip()
     )
 
+    run_pex_command(
+        args=[
+            "--pip-version",
+            "latest-compatible",
+            "--scie",
+            "eager",
+            "abi3-abi3t-universal",
+            "--scie-only",
+            "--scie-pbs-stripped",
+            "-o",
+            scie,
+        ],
+        python=free_threaded_python,
+        use_pex_whl_venv=False,
+    ).assert_success()
+
+    assert (
+        b"0"
+        == subprocess.check_output(
+            args=[
+                scie,
+                "-c",
+                dedent(
+                    """\
+                    import sysconfig
+
+                    import abi3_abi3t_universal
+
+
+                    print(sysconfig.get_config_var('Py_GIL_DISABLED'))
+                    """
+                ),
+            ]
+        ).strip()
+    ), "Expected an abi3.abi3t wheel to _not_ trigger free-threaded required."
+
+    run_pex_command(
+        args=[
+            "--pip-version",
+            "latest-compatible",
+            "--scie",
+            "eager",
+            "psutil",
+            "abi3-abi3t-universal",
+            "--scie-only",
+            "--scie-pbs-stripped",
+            "-o",
+            scie,
+        ],
+        python=free_threaded_python,
+        use_pex_whl_venv=False,
+    ).assert_success()
+
+    assert (
+        b"1"
+        == subprocess.check_output(
+            args=[
+                scie,
+                "-c",
+                dedent(
+                    """\
+                    import sysconfig
+
+                    import abi3_abi3t_universal
+                    import psutil
+
+
+                    print(sysconfig.get_config_var('Py_GIL_DISABLED'))
+                    """
+                ),
+            ]
+        ).strip()
+    ), (
+        "Expected the existence of 1 free-threaded-only requirement (psutil) to force a"
+        "free-threaded runtime."
+    )
+
 
 @skip_if_no_provider
 def test_bind_resource_path(tmpdir):
