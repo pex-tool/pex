@@ -95,7 +95,7 @@ def _science_binary_url(suffix=""):
 
 
 PTEX_VERSION = "1.7.0"
-SCIE_JUMP_VERSION = "1.13.0"
+SCIE_JUMP_VERSION = "1.13.1"
 
 
 class Filenames(Enum["Filenames.Value"]):
