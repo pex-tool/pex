@@ -52,6 +52,7 @@ class DependencyManager(object):
         # type: (...) -> PexInfo
 
         pex_info = PexInfo.from_pex(pex)
+        pex_info.update(PexInfo.from_env())
         for req in pex_info.requirements:
             self.add_requirement(Requirement.parse(req))
 

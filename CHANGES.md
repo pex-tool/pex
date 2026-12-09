@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.107.5
+
+This release fixes a `PEX_ROOT` leak to the default `PEX_ROOT` when using `pex --requirements-pex`.
+
+* Fix `--requirements-pex` `PEX_ROOT` leak. (#3345)
+
 ## 2.107.4
 
 This release fixes `pex3 lock sync` when using requirement files as the source of requirements.
