@@ -529,6 +529,13 @@ class PipVersion(Enum["PipVersionValue"]):
         requires_python=">=3.10,<3.17",
     )
 
+    v26_3_1 = PipVersionValue(
+        version="26.3.1",
+        setuptools_version="84.2.1",
+        wheel_version="0.48.0",
+        requires_python=">=3.10,<3.17",
+    )
+
     ADHOC = Adhoc()
 
     VENDORED = v20_3_4_patched
