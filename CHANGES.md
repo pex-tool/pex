@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.108.0
+
+This release adds support for Pip 26.3.1.
+
+* Add support for Pip 26.3.1. (#3350)
+
 ## 2.107.6
 
 This release fixes `pex --scie {eager,lazy}` auto-detection of when a free-threaded runtime is
