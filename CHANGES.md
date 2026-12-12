@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.108.1
+
+This release fixes `pex3 interpreter inspect -v` for certain venvs with a missing base interpreter.
+
+* Remove second "base_interpreter" population. (#3353)
+
 ## 2.108.0
 
 This release adds support for Pip 26.3.1.

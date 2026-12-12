@@ -3,6 +3,7 @@
 
 import json
 import os
+import shutil
 
 from pex.interpreter import PythonInterpreter
 from pex.pep_425 import CompatibilityTags
@@ -11,6 +12,7 @@ from pex.typing import TYPE_CHECKING, cast
 from pex.venv.virtualenv import InstallationChoice, Virtualenv
 from testing import IntegResults
 from testing.cli import run_pex3
+from testing.pytest_utils.tmp import Tempdir
 
 if TYPE_CHECKING:
     from typing import Any, Dict, Optional
@@ -142,12 +144,45 @@ def test_inspect_interpreter_selection(
 
 
 def test_inspect_distributions(tmpdir):
-    # type: (Any) -> None
+    # type: (Tempdir) -> None
 
-    venv = Virtualenv.create(
-        venv_dir=os.path.join(str(tmpdir), "venv"), install_pip=InstallationChoice.YES
-    )
+    venv = Virtualenv.create(venv_dir=tmpdir.join("venv"), install_pip=InstallationChoice.YES)
     venv.interpreter.execute(args=["-mpip", "install", "ansicolors==1.1.8", "cowsay==5.0"])
 
     data = assert_verbose_data(venv.interpreter, "-vd", "--python", venv.interpreter.binary)
     assert {"pip", "ansicolors", "cowsay"}.issubset(data["distributions"].keys())
+
+
+def test_inspect_verbose_missing_base(
+    tmpdir,  # type: Tempdir
+    py311,  # type:PythonInterpreter
+):
+    # type: (...) -> None
+
+    base_prefix = tmpdir.join("py311")
+    shutil.copytree(py311.prefix, base_prefix)
+
+    base_interpreter = PythonInterpreter.from_binary(
+        os.path.join(base_prefix, os.path.relpath(py311.binary, py311.prefix))
+    )
+    venv = Virtualenv.create(tmpdir.join("venv"), interpreter=base_interpreter, copies=True)
+
+    result = run_pex3("interpreter", "inspect", "-v", "--python", venv.interpreter.binary)
+    result.assert_success()
+    results_with_base = json.loads(result.output)
+
+    shutil.rmtree(base_prefix)
+    result = run_pex3("interpreter", "inspect", "-v", "--python", venv.interpreter.binary)
+    result.assert_success()
+
+    results_without_base = json.loads(result.output)
+    assert results_with_base != results_without_base
+
+    del results_with_base["base_interpreter"]
+    assert results_with_base == results_without_base
+    assert (
+        "Failed to determine base interpreter for venv interpreter {interpreter}".format(
+            interpreter=venv.interpreter.binary
+        )
+        in result.error
+    )
