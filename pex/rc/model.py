@@ -39,5 +39,6 @@ class NativeRuntimeConfiguration(object):
     max_jobs = attr.ib(default=None)  # type: Optional[int]
     platforms = attr.ib(default=())  # type: Tuple[SysPlatform.Value, ...]
     pexrc_binary = attr.ib(default=None)  # type: Optional[Union[File, Url]]
+    pexrc_base_url = attr.ib(default=None)  # type: Optional[Url]
     compression_method = attr.ib(default=None)  # type: Optional[CompressionMethod.Value]
     compression_level = attr.ib(default=None)  # type: Optional[int]

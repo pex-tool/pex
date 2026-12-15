@@ -38,7 +38,7 @@ else:
     from pex.third_party import attr
 
 
-PEXRC_RELEASES_URL = "https://github.com/pex-tool/pex.rc/releases"
+PEXRC_RELEASES_URL = "https://github.com/pex-tool/pex.rc/releases/download"
 MIN_PEXRC_VERSION = Version("0.38.0")
 PEXRC_REQUIREMENT = SpecifierSet("~={min_version}".format(min_version=MIN_PEXRC_VERSION))
 
@@ -72,7 +72,7 @@ _PEXRC_INFO_BY_SYS_PLATFORM = {
 }
 
 
-def _pexrc_info(platform):
+def pexrc_info(platform):
     # type: (SysPlatform.Value) -> PexrcInfo
     info = _PEXRC_INFO_BY_SYS_PLATFORM.get(platform)
     if not info:
@@ -93,11 +93,14 @@ def _pexrc_binary_names():
         os=sys.platform,
     )
     yield SysPlatform.CURRENT.binary_name("pexrc")
-    yield "pexrc-{suffix}".format(suffix=_pexrc_info(SysPlatform.CURRENT).platform_suffix())
+    yield "pexrc-{suffix}".format(suffix=pexrc_info(SysPlatform.CURRENT).platform_suffix())
 
 
-def _pexrc_binary_url(suffix=""):
-    # type: (str) -> str
+def _pexrc_binary_url(
+    pexrc_base_url=None,  # type: Optional[Url]
+    suffix="",  # type: str
+):
+    # type: (...) -> str
     production_assert(
         Os.CURRENT is not Os.UNIX,
         (
@@ -106,17 +109,17 @@ def _pexrc_binary_url(suffix=""):
         ),
         os=sys.platform,
     )
-    return "{pexrc_releases_url}/download/v{version}/pexrc-{platform_suffix}{suffix}".format(
-        pexrc_releases_url=PEXRC_RELEASES_URL,
+    return "{pexrc_releases_url}/v{version}/pexrc-{platform_suffix}{suffix}".format(
+        pexrc_releases_url=pexrc_base_url or PEXRC_RELEASES_URL,
         version=MIN_PEXRC_VERSION.raw,
-        platform_suffix=_pexrc_info(SysPlatform.CURRENT).platform_suffix(),
+        platform_suffix=pexrc_info(SysPlatform.CURRENT).platform_suffix(),
         suffix=suffix,
     )
 
 
 def _pexrc_target(platform):
     # type: (SysPlatform.Value) -> str
-    return _pexrc_info(platform).target
+    return pexrc_info(platform).target
 
 
 def _is_compatible_pexrc_binary(
@@ -170,6 +173,7 @@ def _path_pexrc():
 def ensure_pexrc(
     url_fetcher=None,  # type: Optional[URLFetcher]
     pexrc_binary=None,  # type: Optional[Union[File, Url]]
+    pexrc_base_url=None,  # type: Optional[Url]
     env=ENV,  # type: Variables
 ):
     # type: (...) -> str
@@ -202,7 +206,7 @@ def ensure_pexrc(
                     shutil.copy(path_pexrc, target_pexrc)
             if not os.path.exists(target_pexrc):
                 fetcher = url_fetcher or URLFetcher()
-                url = pexrc_binary or _pexrc_binary_url()
+                url = pexrc_binary or _pexrc_binary_url(pexrc_base_url=pexrc_base_url)
                 TRACER.log("Fetching pexrc binary from {url}...".format(url=url))
                 with open(target_pexrc, "wb") as write_fp, fetcher.get_body_stream(url) as read_fp:
                     shutil.copyfileobj(read_fp, write_fp)
@@ -221,7 +225,9 @@ def ensure_pexrc(
                 else:
                     # Since we used the canonical GitHub Releases URL, we know a checksum file is
                     # available we can use to verify.
-                    pexrc_sha256_url = _pexrc_binary_url(".sha256")
+                    pexrc_sha256_url = _pexrc_binary_url(
+                        pexrc_base_url=pexrc_base_url, suffix=".sha256"
+                    )
                     with fetcher.get_body_stream(pexrc_sha256_url) as fp:
                         expected_sha256, _, _ = fp.read().decode("utf-8").partition(" ")
                     actual_sha256 = CacheHelper.hash(target_pexrc, hasher=Sha256)
@@ -255,6 +261,7 @@ def inject(
     pexrc = ensure_pexrc(
         url_fetcher=url_fetcher,
         pexrc_binary=configuration.pexrc_binary,
+        pexrc_base_url=configuration.pexrc_base_url,
         env=env,
     )
 

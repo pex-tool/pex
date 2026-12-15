@@ -97,6 +97,17 @@ def register_options(parser):
             )
         ),
     )
+    parser.add_argument(
+        "--pexrc-base-url",
+        dest="pexrc_base_url",
+        default=None,
+        type=str,
+        help=(
+            "The provided URL will replace https://github.com/pex-tool/pex.rc/releases/download in,"
+            "for example: "
+            "https://github.com/pex-tool/pex.rc/releases/download/v0.39.1/pexrc-aarch64-linux-gnu."
+        ),
+    )
 
 
 def extract_configuration(
@@ -109,12 +120,15 @@ def extract_configuration(
         return None
 
     pexrc_binary = None  # type: Optional[Union[File, Url]]
+    pexrc_base_url = None  # type: Optional[Url]
     if options.pexrc_binary:
         url_info = urlparse.urlparse(options.pexrc_binary)
         if not url_info.scheme and url_info.path and os.path.isfile(url_info.path):
             pexrc_binary = File(os.path.abspath(url_info.path))
         else:
             pexrc_binary = Url(options.pexrc_binary)
+    elif options.pexrc_base_url:
+        pexrc_base_url = Url(options.pexrc_base_url)
 
     return NativeRuntimeConfiguration(
         max_jobs=max_jobs,
@@ -122,6 +136,7 @@ def extract_configuration(
         compression_level=options.compression_level,
         platforms=tuple(OrderedSet(options.pexrc_platforms)),
         pexrc_binary=pexrc_binary,
+        pexrc_base_url=pexrc_base_url,
     )
 
 
@@ -138,9 +153,14 @@ def render_options(options):
     for platform in options.platforms:
         args.append("--pexrc-platform")
         args.append(str(platform))
+
     if options.pexrc_binary:
         args.append("--pexrc-binary")
         args.append(options.pexrc_binary)
+    elif options.pexrc_base_url:
+        args.append("--pexrc-base_url")
+        args.append(options.pexrc_base_url)
+
     return " ".join(args)
 
 

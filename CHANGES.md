@@ -1,5 +1,12 @@
 # Release Notes
 
+## 2.109.0
+
+This release adds support for `pexrc` binary mirroring when using `--rc` via the new
+`--pexrc-base-url`.
+
+* Add `pex --rc` support for `--pexrc-base-url`. (#3355)
+
 ## 2.108.1
 
 This release fixes `pex3 interpreter inspect -v` for certain venvs with a missing base interpreter.
