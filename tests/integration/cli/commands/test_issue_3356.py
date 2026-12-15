@@ -3,18 +3,22 @@
 
 from __future__ import absolute_import
 
+import glob
 import os
 import re
 import shutil
 
 import pytest
 
-from pex.dist_metadata import Requirement
+from pex.common import safe_mkdir
+from pex.dist_metadata import ProjectNameAndVersion
 from pex.http.server import Server
 from pex.pip.version import PipVersion
 from pex.typing import TYPE_CHECKING
 from pex.version import __version__
+from testing import IS_MAC
 from testing.cli import run_pex3
+from testing.pytest_utils import IS_CI
 from testing.pytest_utils.tmp import Tempdir
 
 if TYPE_CHECKING:
@@ -28,18 +32,22 @@ def index(
 ):
     # type: (...) -> Iterator[str]
 
-    index_dir = tmpdir.join("index")
-    pex_project_dir = os.path.join(index_dir, "pex")
-    os.makedirs(pex_project_dir)
+    index_dir = safe_mkdir(tmpdir.join("index"))
     for pex_wheel in pex_wheels:
-        shutil.copy(pex_wheel, os.path.join(pex_project_dir, os.path.basename(pex_wheel)))
+        shutil.copy(pex_wheel, os.path.join(index_dir, os.path.basename(pex_wheel)))
 
-    requirements = [Requirement.parse("ansicolors==1.1.8")]
-    requirements.extend(PipVersion.DEFAULT.requirements)
-    requirements.extend(PipVersion.DEFAULT.build_system_requires)
-    for requirement in requirements:
-        project_dir = os.path.join(index_dir, requirement.project_name.normalized)
-        run_pex3("wheel", "-d", project_dir, str(requirement))
+    download_args = ["wheel", "-d", index_dir, "ansicolors==1.1.8"]
+    download_args.extend(map(str, PipVersion.DEFAULT.requirements))
+    download_args.extend(map(str, PipVersion.DEFAULT.build_system_requires))
+    run_pex3(*download_args).assert_success()
+    for wheel in glob.glob(os.path.join(index_dir, "*.whl")):
+        wheel_file = os.path.basename(wheel)
+        project_dir = os.path.join(
+            index_dir,
+            ProjectNameAndVersion.from_filename(wheel_file).canonicalized_project_name.normalized,
+        )
+        safe_mkdir(project_dir)
+        shutil.move(wheel, os.path.join(project_dir, wheel_file))
 
     server = Server(name="index", cache_dir=tmpdir.join("index-cache"))
     server_info = server.launch(index_dir).server_info
@@ -49,6 +57,13 @@ def index(
         server.shutdown()
 
 
+@pytest.mark.skipif(
+    IS_CI and IS_MAC,
+    reason=(
+        "The index server fails to start, at least on the macos-15 CI runners, and since this "
+        "is not a multi-platform test, just checking on Linux is not ideal but good enough."
+    ),
+)
 def test_lock_sync_against_index_without_hash_fragments(
     tmpdir,  # type: Tempdir
     index,  # type: str
