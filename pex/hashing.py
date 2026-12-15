@@ -37,6 +37,11 @@ class Fingerprint(str):
         # type: (bytes) -> HashlibHasher
         return HashlibHasher(cls, data=data)
 
+    @property
+    def hexdigest(self):
+        # type: () -> str
+        return str(self)
+
     def __eq__(self, other):
         if isinstance(other, Fingerprint) and type(self) != type(other):
             return False
