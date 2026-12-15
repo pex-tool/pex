@@ -6,7 +6,6 @@ from __future__ import absolute_import
 import os
 import subprocess
 from hashlib import sha256
-from textwrap import dedent
 
 import pytest
 
@@ -59,7 +58,7 @@ def test_pexrc_base_url(
         args=[
             "--pex-root",
             pex_root,
-            "cowsay",
+            "cowsay<6",
             "psutil",
             "--rc",
             "--pexrc-base-url",
@@ -69,17 +68,5 @@ def test_pexrc_base_url(
         ]
     ).assert_success()
     assert b"| psutil.Process(" in subprocess.check_output(
-        args=[
-            pex,
-            "-c",
-            dedent(
-                """\
-                import cowsay
-                import psutil
-
-
-                cowsay.tux(psutil.Process())
-                """
-            ),
-        ]
+        args=[pex, "-c", "import cowsay, psutil; cowsay.tux(str(psutil.Process()))"]
     )
