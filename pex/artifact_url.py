@@ -125,7 +125,7 @@ class Fingerprint(object):
     @classmethod
     def from_hashing_fingerprint(cls, fingerprint):
         # type: (hashing.Fingerprint) -> Fingerprint
-        return cls(algorithm=fingerprint.algorithm, hash=fingerprint)
+        return cls(algorithm=fingerprint.algorithm, hash=fingerprint.hexdigest)
 
     algorithm = attr.ib()  # type: str
     hash = attr.ib()  # type: str
