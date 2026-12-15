@@ -1,5 +1,12 @@
 # Release Notes
 
+## 2.109.1
+
+This release fixes lock artifact hashing for indexes that do not serve artifact hash metadata.
+Previously, `pex3 lock create` would work for such indexes but `pex3 lock sync` would fail.
+
+* Fix ArtifactURL Fingerprint `__{hash,eq}__`. (#3358)
+
 ## 2.109.0
 
 This release adds support for `pexrc` binary mirroring when using `--rc` via the new
