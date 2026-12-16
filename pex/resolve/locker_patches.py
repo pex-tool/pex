@@ -176,10 +176,7 @@ def patch_wheel_model():
                 if impl == "py":
                     return True
 
-                if (
-                    universal_target.implementation is InterpreterImplementation.CPYTHON
-                    and impl in ("cp", "cpython")
-                ):
+                if universal_target.implementation.abbr == "cp" and impl in ("cp", "cpython"):
                     return True
 
                 if universal_target.implementation is InterpreterImplementation.PYPY and impl in (
