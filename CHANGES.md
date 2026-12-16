@@ -1,5 +1,13 @@
 # Release Notes
 
+## 2.109.2
+
+This release fixes `--style universal` locks with `CPython[free-threaded]` (`CPython+t`) or
+`CPython[gil]` (`CPython-t`) interpreter constraints. Previously, such locks rejected all `cp`
+wheels, leaving only `py` wheels and sdists.
+
+* Fix universal locks for `CPython{+,-}t` ICs. (#3360)
+
 ## 2.109.1
 
 This release fixes lock artifact hashing for indexes that do not serve artifact hash metadata.
