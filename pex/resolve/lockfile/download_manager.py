@@ -78,6 +78,7 @@ class DownloadedArtifact(object):
         fingerprint,  # type: hashing.Fingerprint
     ):
         # type: (...) -> DownloadedArtifact
+
         # N.B.: Pip already accounts for subdirectory when it creates source zips from VCS
         # requirements; so we elide unless the archive was a directly downloaded file artifact.
         subdirectory = artifact.subdirectory if isinstance(artifact, FileArtifact) else None
@@ -265,11 +266,11 @@ class DownloadManager(Generic["_A"]):
             download_dir = safe_mkdtemp()
             return self._download(artifact, project_name, download_dir)
 
-        # N.B.: DownloadDir atomic_directory cache hit case.
+        # N.B.: Pip already accounts for subdirectory when it creates source zips from VCS
+        # requirements; so we elide unless the archive was a directly downloaded file artifact.
+        subdirectory = artifact.subdirectory if isinstance(artifact, FileArtifact) else None
         try:
-            return attr.evolve(
-                DownloadedArtifact.load(download_dir), subdirectory=artifact.subdirectory
-            )
+            return attr.evolve(DownloadedArtifact.load(download_dir), subdirectory=subdirectory)
         except DownloadedArtifact.LoadError as e:
             TRACER.log(
                 "Found outdated downloaded artifact metadata, upgrading: {err}".format(err=e)
