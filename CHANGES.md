@@ -1,5 +1,12 @@
 # Release Notes
 
+## 2.109.3
+
+This release fixes resoution of VCS requirements with a subdirectory from `--lock`s created with
+`--no-avoid-downloads`.
+
+* Fix `--lock` resolve VCS subdirectory handling. (#3367)
+
 ## 2.109.2
 
 This release fixes `--style universal` locks with `CPython[free-threaded]` (`CPython+t`) or
