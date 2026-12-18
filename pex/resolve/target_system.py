@@ -763,6 +763,18 @@ class ExtraMarkers(object):
         return iter(self.markers)
 
 
+_COMPATIBLE_VERSIONS = {}  # type: Dict[Tuple[SpecifierSet, ...], Tuple[Tuple[int, int, int], ...]]
+
+
+def _compatible_versions(requires_python):
+    # type: (Tuple[SpecifierSet, ...]) -> Tuple[Tuple[int, int, int], ...]
+    versions = _COMPATIBLE_VERSIONS.get(requires_python)
+    if versions is None:
+        versions = tuple(iter_compatible_versions(requires_python))
+        _COMPATIBLE_VERSIONS[requires_python] = versions
+    return versions
+
+
 @attr.s(frozen=True)
 class MarkerEnv(object):
     @classmethod
@@ -794,9 +806,7 @@ class MarkerEnv(object):
             implementations.extend(InterpreterImplementation.values())
 
         python_full_versions = (
-            list(iter_compatible_versions(universal_target.requires_python))
-            if universal_target
-            else []
+            _compatible_versions(universal_target.requires_python) if universal_target else ()
         )
         python_versions = OrderedSet(
             python_full_version[:2] for python_full_version in python_full_versions
@@ -953,7 +963,7 @@ class UniversalTarget(object):
         use_python_full_version = any(
             has_marker(marker, "python_full_version") for marker in markers
         )
-        python_full_versions = tuple(iter_compatible_versions(self.requires_python))
+        python_full_versions = _compatible_versions(self.requires_python)
         versions = (
             python_full_versions
             if use_python_full_version
