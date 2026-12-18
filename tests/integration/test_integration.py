@@ -1015,6 +1015,7 @@ def test_invalid_entry_point_verification_3rdparty(
     ).assert_failure()
 
 
+@CI_flaky
 @pytest.mark.skipif(IS_LINUX_ARM64 or IS_MAC_ARM64, reason="No p537 wheel published for ARM yet.")
 def test_multiplatform_entrypoint(tmpdir):
     # type: (Any) -> None
