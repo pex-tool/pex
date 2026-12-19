@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.109.4
+
+This release improves performance of operations on `--style universal` locks.
+
+* Cache compatible Python versions per requires_python. (#3370)
+
 ## 2.109.3
 
 This release fixes resoution of VCS requirements with a subdirectory from `--lock`s created with
