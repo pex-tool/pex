@@ -210,12 +210,7 @@ class URLFetcher(object):
 
         retries = 0
         retry_delay_secs = 0.1
-        last_error = None  # type: Optional[Exception]
-        while retries <= self._max_retries:
-            if retries > 0:
-                time.sleep(retry_delay_secs)
-                retry_delay_secs *= 2
-
+        while True:
             opener = build_opener(*handlers)
             headers = dict(extra_headers) if extra_headers else {}
             headers["User-Agent"] = self.USER_AGENT
@@ -228,31 +223,34 @@ class URLFetcher(object):
             # The fp is typed as Optional[...] for Python 2 only in the typeshed. A `None`
             # can only be returned if a faulty custom handler is installed and we only
             # install stdlib handlers.
-            fp = cast("BinaryIO", opener.open(request, timeout=self._timeout))
             try:
-                with closing(fp) as body_stream:
-                    yield body_stream
-                    return
+                fp = cast("BinaryIO", opener.open(request, timeout=self._timeout))
             except HTTPError as e:
                 # See: https://tools.ietf.org/html/rfc2616#page-39
-                if e.code not in (
+                if retries >= self._max_retries or e.code not in (
                     408,  # Request Time-out
                     500,  # Internal Server Error
                     503,  # Service Unavailable
                     504,  # Gateway Time-out
                 ):
-                    raise e
-                last_error = e
-            except (IOError, OSError) as e:
+                    raise
+                e.close()
+            except (IOError, OSError):
                 # Unfortunately errors are overly broad at this point. We can get either OSError or
                 # URLError (a subclass of OSError) which at times indicates retryable socket level
                 # errors. Since retrying a non-retryable socket level error just wastes local
                 # machine resources we err towards always retrying.
-                last_error = e
-            finally:
-                retries += 1
+                if retries >= self._max_retries:
+                    raise
+            else:
+                break
 
-        raise cast(Exception, last_error)
+            retries += 1
+            time.sleep(retry_delay_secs)
+            retry_delay_secs *= 2
+
+        with closing(fp) as body_stream:
+            yield body_stream
 
     @contextmanager
     def get_body_iter(self, url):
