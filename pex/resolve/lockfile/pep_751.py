@@ -151,14 +151,14 @@ def _calculate_marker(
 _MARKER_CONJUNCTIONS = ("and", "or")
 
 
-def _process_marker_list(marker_list):
+def _elide_extra_expressions(marker_list):
     # type: (List[Any]) -> List[Any]
 
     reduced_markers = []  # type: List[Any]
 
     for expression in marker_list:
         if isinstance(expression, list):
-            reduced = _process_marker_list(expression)
+            reduced = _elide_extra_expressions(expression)
             if reduced:
                 reduced_markers.append(reduced)
         elif isinstance(expression, tuple):
@@ -180,6 +180,32 @@ def _process_marker_list(marker_list):
     return reduced_markers
 
 
+# N.B.: Packaging 26.1 introduces _from_markers to encapsulate building a Marker from a marker list
+# instead of a string. Using this encapsulation is needed to avoid breaks due to aggressive caching
+# used in Marker as it has evolved to take advantage of immutability.
+# C.F.: https://github.com/pex-tool/pex/issues/3373
+if hasattr(Marker, "_from_markers"):
+
+    def _set_markers(
+        marker,  # type: Marker
+        markers,  # type: List[Any]
+    ):
+        # type: (...) -> Marker
+        # marker._markers = markers
+        # return marker
+        return Marker._from_markers(markers)
+
+else:
+
+    def _set_markers(
+        marker,  # type: Marker
+        markers,  # type: List[Any]
+    ):
+        # type: (...) -> Marker
+        marker._markers = markers
+        return marker
+
+
 def _elide_extras(marker):
     # type: (Marker) -> Optional[Marker]
 
@@ -187,13 +213,8 @@ def _elide_extras(marker):
     # extra requirements to be included in the lock. When converting that lock, the extras have been
     # sealed in already; so any extra markers should be ignored; so we elide them from all marker
     # expressions.
-
-    markers = _process_marker_list(marker._markers)
-    if not markers:
-        return None
-
-    marker._markers = markers
-    return marker
+    markers = _elide_extra_expressions(marker._markers)
+    return _set_markers(marker, markers) if markers else None
 
 
 def _implementation_marker(
