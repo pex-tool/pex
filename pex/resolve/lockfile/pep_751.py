@@ -191,8 +191,6 @@ if hasattr(Marker, "_from_markers"):
         markers,  # type: List[Any]
     ):
         # type: (...) -> Marker
-        # marker._markers = markers
-        # return marker
         return Marker._from_markers(markers)
 
 else:
