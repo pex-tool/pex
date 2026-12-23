@@ -23,6 +23,7 @@ from pex.resolve.locked_resolve import (
 )
 from pex.resolve.lockfile.pep_751 import Pylock, _calculate_marker, _elide_extras
 from pex.result import ResultError, try_
+from pex.third_party.packaging import __version__ as packaging_version
 from pex.third_party.packaging.markers import Marker
 from pex.typing import TYPE_CHECKING
 from testing.pytest_utils.tmp import Tempdir
@@ -35,6 +36,12 @@ else:
     from pex.third_party import attr
 
 
+# N.B.: The string conversion is needed to cover Python 2.7, 3.5 and 3.6 which use vendored
+# packaging 20.9 and 21.3. In those versions of packaging, `__eq__` is not defined for
+# `Marker`. In later versions it is (and is based off of `str`).
+BAD_MARKER_EQ = Version(packaging_version) <= Version("21.3")
+
+
 def assert_markers_equal(
     expected,  # type: Marker
     actual,  # type: Optional[Marker]
@@ -43,10 +50,10 @@ def assert_markers_equal(
 
     assert actual is not None
 
-    # N.B.: The string conversion is needed to cover Python 2.7, 3.5 and 3.6 which use vendored
-    # packaging 20.9 and 21.3. In those versions of packaging, `__eq__` is not defined for
-    # `Marker`. In later versions it is (and is based off of `str`).
-    assert str(expected) == str(actual)
+    if BAD_MARKER_EQ:
+        assert str(expected) == str(actual)
+    else:
+        assert expected == actual
 
 
 def test_elide_extras():
@@ -59,7 +66,15 @@ def test_elide_extras():
     ):
         # type: (...) -> None
 
-        assert_markers_equal(Marker(expected), _elide_extras(Marker(original)))
+        original_marker = Marker(original)
+        modified_marker = _elide_extras(original_marker)
+        if BAD_MARKER_EQ:
+            assert str(Marker(original)) != str(modified_marker)
+        else:
+            assert original_marker != modified_marker
+
+        expected_marker = Marker(expected)
+        assert_markers_equal(expected_marker, modified_marker)
 
     assert_elide_extras(
         "python_version == '3.14.*'",

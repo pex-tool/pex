@@ -1,5 +1,12 @@
 # Release Notes
 
+## 2.109.5
+
+This release fixes a regression in `pex3 lock export --format pep-751` for locks whose root
+requirements contain at least one requirement with extras.
+
+* Fix PEP-751 lock export `extra` marker handling. (#3374)
+
 ## 2.109.4
 
 This release improves performance of operations on `--style universal` locks.
