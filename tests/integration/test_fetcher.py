@@ -57,7 +57,7 @@ class Server(object):
         self.transfers = 0
 
         self.server_socket = None  # type: Optional[socket.socket]
-        self.listening = False
+        self.listening = threading.Event()
 
     def start(self):
         # type: () -> str
@@ -68,6 +68,7 @@ class Server(object):
         listener.daemon = True
         listener.start()
         host, port = self.server_socket.getsockname()
+        self.listening.wait()
         return "http://{host}:{port}".format(host=host, port=port)
 
     def accept(self):
@@ -75,9 +76,9 @@ class Server(object):
         while True:
             server_socket = self.server_socket
             if server_socket:
-                if not self.listening:
+                if not self.listening.is_set():
                     server_socket.listen(0)
-                    self.listening = True
+                    self.listening.set()
 
                 try:
                     (connection, _) = server_socket.accept()
@@ -103,7 +104,7 @@ class Server(object):
 
     def shutdown(self):
         if self.server_socket and self.listening:
-            self.listening = False
+            self.listening.clear()
             self.server_socket.shutdown(socket.SHUT_RDWR)
             self.server_socket.close()
             self.server_socket = None
