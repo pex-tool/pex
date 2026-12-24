@@ -250,6 +250,7 @@ class URLFetcher(object):
                     504,  # Gateway Time-out
                 ):
                     raise e
+                e.close()
                 last_error = e
             except (IOError, OSError) as e:
                 # Unfortunately errors are overly broad at this point. We can get either OSError or
