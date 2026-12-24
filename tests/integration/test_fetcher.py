@@ -11,6 +11,7 @@ from typing import Optional
 
 import pytest
 
+from pex.compatibility import PY3
 from pex.fetcher import URLFetcher
 from pex.network_configuration import NetworkConfiguration
 from pex.typing import TYPE_CHECKING
@@ -38,7 +39,12 @@ def ensure_rst_sent_on_close(connection):
     )
 
 
-SOCKET_ERROR_TYPES = (socket.error, OSError)
+if PY3:
+    from urllib.error import URLError
+else:
+    from urllib2 import URLError
+
+SOCKET_ERROR_TYPES = (socket.error, OSError, URLError)
 
 
 class Server(object):
