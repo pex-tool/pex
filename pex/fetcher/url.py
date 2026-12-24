@@ -187,7 +187,7 @@ class URLFetcher(object):
         url,  # type: Text
         extra_headers=None,  # type: Optional[Mapping[str, str]]
     ):
-        # type: (...) -> Any
+        # type: (...) -> BinaryIO
 
         handlers = list(self._handlers)
         if self._password_database.entries:
