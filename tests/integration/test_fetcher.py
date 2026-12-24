@@ -11,7 +11,6 @@ from typing import Optional
 
 import pytest
 
-from pex.compatibility import PY2
 from pex.fetcher import URLFetcher
 from pex.network_configuration import NetworkConfiguration
 from pex.typing import TYPE_CHECKING
@@ -39,7 +38,7 @@ def ensure_rst_sent_on_close(connection):
     )
 
 
-SOCKET_ERROR_TYPE = socket.error if PY2 else OSError
+SOCKET_ERROR_TYPES = (socket.error, OSError)
 
 
 class Server(object):
@@ -82,7 +81,7 @@ class Server(object):
 
                 try:
                     (connection, _) = server_socket.accept()
-                except SOCKET_ERROR_TYPE:
+                except SOCKET_ERROR_TYPES:
                     # We've been `shutdown`; so exit gracefully.
                     return
 
@@ -142,12 +141,12 @@ def test_connection_failure_retry():
     # type: () -> None
 
     with start_server(connection_errors=1) as url:
-        with pytest.raises(SOCKET_ERROR_TYPE):
+        with pytest.raises(SOCKET_ERROR_TYPES):
             with fetcher().get_body_stream(url) as _:
                 assert False, "Expected an error connecting to {url}.".format(url=url)
 
     with start_server(connection_errors=2) as url:  # type: ignore[unreachable]
-        with pytest.raises(SOCKET_ERROR_TYPE):
+        with pytest.raises(SOCKET_ERROR_TYPES):
             with fetcher(retries=1).get_body_stream(url) as _:
                 assert False, "Expected an error connecting to {url}.".format(url=url)
 
@@ -167,7 +166,7 @@ def test_transfer_failure_retry():
     with start_server(transfer_errors=1) as url:
         with fetcher().get_body_stream(url) as fp:
             assert b"Hello" == fp.read(5)
-            with pytest.raises(SOCKET_ERROR_TYPE):
+            with pytest.raises(SOCKET_ERROR_TYPES):
                 fp.read()
                 assert False, "Expected an error reading full response from {url}.".format(url=url)
 
@@ -175,13 +174,13 @@ def test_transfer_failure_retry():
         # N.B.: Only connection errors are re-tried; so we should still error in the same way.
         with fetcher(retries=1).get_body_stream(url) as fp:
             assert b"Hello" == fp.read(5)
-            with pytest.raises(SOCKET_ERROR_TYPE):
+            with pytest.raises(SOCKET_ERROR_TYPES):
                 fp.read()
                 assert False, "Expected an error reading full response from {url}.".format(url=url)
 
     with start_server(connection_errors=1, transfer_errors=1) as url:
         with fetcher(retries=1).get_body_stream(url) as fp:
             assert b"Hello" == fp.read(5)
-            with pytest.raises(SOCKET_ERROR_TYPE):
+            with pytest.raises(SOCKET_ERROR_TYPES):
                 fp.read()
                 assert False, "Expected an error reading full response from {url}.".format(url=url)
