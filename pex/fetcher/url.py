@@ -179,6 +179,16 @@ class URLFetcher(object):
     ):
         # type: (...) -> Iterator[BinaryIO]
 
+        with closing(self._connect(url, extra_headers=extra_headers)) as body_stream:
+            yield body_stream
+
+    def _connect(
+        self,
+        url,  # type: Text
+        extra_headers=None,  # type: Optional[Mapping[str, str]]
+    ):
+        # type: (...) -> BinaryIO
+
         handlers = list(self._handlers)
         if self._password_database.entries:
             password_manager = HTTPPasswordMgrWithDefaultRealm()
@@ -225,14 +235,12 @@ class URLFetcher(object):
                 url,  # type: ignore[arg-type]
                 headers=headers,
             )
-            # The fp is typed as Optional[...] for Python 2 only in the typeshed. A `None`
-            # can only be returned if a faulty custom handler is installed and we only
-            # install stdlib handlers.
-            fp = cast("BinaryIO", opener.open(request, timeout=self._timeout))
+
             try:
-                with closing(fp) as body_stream:
-                    yield body_stream
-                    return
+                # The fp is typed as Optional[...] for Python 2 only in the typeshed. A `None`
+                # can only be returned if a faulty custom handler is installed and we only
+                # install stdlib handlers.
+                return cast("BinaryIO", opener.open(request, timeout=self._timeout))
             except HTTPError as e:
                 # See: https://tools.ietf.org/html/rfc2616#page-39
                 if e.code not in (
@@ -242,6 +250,7 @@ class URLFetcher(object):
                     504,  # Gateway Time-out
                 ):
                     raise e
+                e.close()
                 last_error = e
             except (IOError, OSError) as e:
                 # Unfortunately errors are overly broad at this point. We can get either OSError or

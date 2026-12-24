@@ -1,5 +1,12 @@
 # Release Notes
 
+## 2.109.6
+
+This release fixes a long standing bug in retry logic for HTTP(S) fetches performed directly by
+Pex.
+
+* Fix `URLFetcher` to retry connection errors. (#3376)
+
 ## 2.109.5
 
 This release fixes a regression in `pex3 lock export --format pep-751` for locks whose root
